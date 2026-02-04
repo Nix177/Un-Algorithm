@@ -63,6 +63,7 @@
             font-size: 2.5rem;
             margin-bottom: 0.5rem;
             background: var(--accent-gradient);
+            background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -1px;
@@ -102,6 +103,7 @@
 
         input[type="range"] {
             width: 100%;
+            appearance: none;
             -webkit-appearance: none;
             background: rgba(255, 255, 255, 0.1);
             height: 6px;
@@ -249,12 +251,20 @@
         button.action-btn.secondary {
             background: transparent;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-            margin-top: 10px;
         }
 
-        button.action-btn.secondary:hover {
-            background: rgba(255, 255, 255, 0.1);
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .glass-panel {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
@@ -263,7 +273,25 @@
     <div id="app">
         <div class="container">
             <h1>The Un-Algorithm</h1>
-            <p class="subtitle">Le Tableau de Bord de votre Réalité Numérique</p>
+            <p class="subtitle">Le Tableau de Bord de votre Réalité Numérique <button class="info-btn"
+                    @click="showModal = true">?</button></p>
+
+            <!-- Modal -->
+            <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
+                <div class="modal">
+                    <h2>Comment ça marche ?</h2>
+                    <p>Les réseaux sociaux traditionnels optimisent votre addiction. <strong>The Un-Algorithm</strong>
+                        optimise vore intention.</p>
+                    <ul>
+                        <li><strong>Exploration Radicale (λ = 0)</strong> : Cassez votre bulle de filtre. Découvrez
+                            l'inattendu.</li>
+                        <li><strong>Pertinence Totale (λ = 1)</strong> : Restez dans votre zone de confort.</li>
+                        <li><strong>Catégories</strong> : Spécifiez explicitement ce que vous voulez voir, pas ce que
+                            l'IA devine.</li>
+                    </ul>
+                    <button class="action-btn" @click="showModal = false">J'ai compris</button>
+                </div>
+            </div>
 
             <div class="glass-panel">
                 <div class="control-group">
@@ -322,6 +350,7 @@
         createApp({
             data() {
                 return {
+                    showModal: false,
                     lambda: 0.7,
                     badgeUnlocked: false,
                     discoveryTimer: null,
@@ -335,39 +364,51 @@
                     feedItems: [
                         {
                             id: 1,
-                            title: "Avancées en Fusion Nucléaire",
-                            snippet: "Les réacteurs de nouvelle génération atteignent le seuil de rentabilité énergétique...",
+                            title: "Fusion Nucléaire : Le Seuil d'Ignition",
+                            snippet: "Les réacteurs de nouvelle génération produisent enfin plus d'énergie qu'ils n'en consomment. Une révolution verte ?",
                             vectors: { Science: 0.9, Politique: 0.1, Emotion: 0.1, Tech: 0.9 }
                         },
                         {
                             id: 2,
-                            title: "Analyse des Élections 2026",
-                            snippet: "Les sondages montrent une fracture générationnelle inédite...",
+                            title: "Analyse : La Fracture Générationnelle 2026",
+                            snippet: "Pourquoi la Gen Z et les Boomers ne parlent plus le même langage politique.",
                             vectors: { Science: 0.0, Politique: 0.9, Emotion: 0.8, Tech: 0.0 }
                         },
                         {
                             id: 3,
-                            title: "Retraite Silencieuse",
-                            snippet: "Un guide pour se déconnecter totalement pendant 7 jours.",
+                            title: "Retraite Silencieuse : Guide 7 Jours",
+                            snippet: "Se déconnecter totalement pour retrouver sa clarté mentale. Témoignages poignants.",
                             vectors: { Science: 0.1, Politique: 0.0, Emotion: 0.9, Tech: -0.2 }
                         },
                         {
                             id: 4,
-                            title: "L'IA Générative dans l'Art",
-                            snippet: "Est-ce la fin de la créativité humaine ou un nouvel outil ?",
+                            title: "L'IA a-t-elle une âme ?",
+                            snippet: "Débat philosophique sur la conscience des machines après la mise à jour GPT-6.",
                             vectors: { Science: 0.2, Politique: 0.3, Emotion: 0.7, Tech: 0.9 }
                         },
                         {
                             id: 5,
-                            title: "Scandale Financier Global",
-                            snippet: "Des milliards détournés via des crypto-actifs obscurs...",
+                            title: "Le Scandale 'Crypto-Lobbying'",
+                            snippet: "Des milliards détournés pour influencer les législations européennes.",
                             vectors: { Science: 0.0, Politique: 1.0, Emotion: 0.9, Tech: 0.4 }
                         },
                         {
                             id: 6,
-                            title: "Architecture Biomimétique",
-                            snippet: "Comment les termitières inspirent les gratte-ciels écologiques.",
+                            title: "Biomimétisme & Architecture",
+                            snippet: "Comment les termitières inspirent les gratte-ciels passifs de demain.",
                             vectors: { Science: 0.8, Politique: 0.1, Emotion: 0.2, Tech: 0.6 }
+                        },
+                        {
+                            id: 7,
+                            title: "La Psychologie de la 'Sameness'",
+                            snippet: "Pourquoi tous les coffee shops et feed Instagram se ressemblent-ils ?",
+                            vectors: { Science: 0.4, Politique: 0.2, Emotion: 0.5, Tech: 0.1 }
+                        },
+                        {
+                            id: 8,
+                            title: "Rébellion Algorithmique",
+                            snippet: "Manifeste pour un web humain et imprévisible. Rejoignez le mouvement.",
+                            vectors: { Science: 0.1, Politique: 0.8, Emotion: 0.8, Tech: 0.3 }
                         }
                     ]
                 }

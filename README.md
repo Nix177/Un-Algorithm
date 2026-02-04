@@ -20,13 +20,19 @@ Tableau de bord Vue.js implémentant la formule MMR (Maximal Marginal Relevance)
 Système de partage de configurations ("Recettes") pour échanger des filtres algorithmiques (ex: "Mode Zen").
 
 ## Usage
-Ce projet est une preuve de concept.
+Ce projet est une preuve de concept active. 
 
-### Test Rapide (Frontend Only)
-1. Ouvrez `index.html` dans votre navigateur pour tester l'interface de curseurs et l'algorithme MMR simulé.
-2. Pour déployer sur GitHub Pages: Pushez ce dossier sur GitHub et activez Pages dans les paramètres du repo.
+### 🌐 Démo Live
+**[Voir la Démo (GitHub Pages)](https://[YOUR-USERNAME].github.io/un-algorithm/)**
 
-### Backend (Ingestion & Classifier)
-1. Configurez vos clés API pour Firecrawl et OpenAI dans `ingestion/Service.py` et `classification/LLMClassifier.ts`.
-2. Lancez l'ingestion via Python (nécessite l'installation des dépendances).
+### Fonctionnalités V2
+- **Interface Glassmorphism** : Design immersif et réactif.
+- **Exploration Radicale** : Algorithme MMR simulé.
+- **Gamification** : Débloquez le badge "Explorateur" en sortant de votre zone de confort.
+- **Viralité** : Partagez vos recettes de curation.
+
+### Installation Locale
+1. Clonez ce repo.
+2. Ouvrez `index.html` dans votre navigateur.
+
 
