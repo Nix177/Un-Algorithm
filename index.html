@@ -230,6 +230,16 @@
             color: var(--text-secondary);
         }
 
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.2s;
+        }
+
+        .card-link:hover h3 {
+            color: var(--accent-color);
+        }
+
         button.action-btn {
             background: var(--text-primary);
             color: #000;
@@ -418,7 +428,9 @@
             <div class="feed">
                 <div v-for="item in reorderedFeed" :key="item.id" class="card">
                     <div class="card-header">
-                        <h3>{{ item.title }}</h3>
+                        <a :href="item.url" target="_blank" class="card-link">
+                            <h3>{{ item.title }}</h3>
+                        </a>
                         <span class="score">{{ item.score.toFixed(2) }}</span>
                     </div>
                     <div class="snippet">{{ item.snippet }}</div>
@@ -465,72 +477,84 @@
                             id: 1,
                             title: "Fusion Nucléaire : Le Seuil d'Ignition",
                             snippet: "Les réacteurs de nouvelle génération produisent enfin plus d'énergie qu'ils n'en consomment. Une révolution verte ?",
+                            url: "https://www.nature.com/subjects/nuclear-fusion",
                             vectors: { Science: 0.9, Politique: 0.1, Emotion: 0.1, Tech: 0.9 }
                         },
                         {
                             id: 2,
                             title: "Analyse : La Fracture Générationnelle 2026",
                             snippet: "Pourquoi la Gen Z et les Boomers ne parlent plus le même langage politique.",
+                            url: "https://www.theatlantic.com/",
                             vectors: { Science: 0.0, Politique: 0.9, Emotion: 0.8, Tech: 0.0 }
                         },
                         {
                             id: 3,
                             title: "Retraite Silencieuse : Guide 7 Jours",
                             snippet: "Se déconnecter totalement pour retrouver sa clarté mentale. Témoignages poignants.",
+                            url: "https://www.theguardian.com/lifeandstyle/mindfulness",
                             vectors: { Science: 0.1, Politique: 0.0, Emotion: 0.9, Tech: -0.2 }
                         },
                         {
                             id: 4,
                             title: "L'IA a-t-elle une âme ?",
                             snippet: "Débat philosophique sur la conscience des machines après la mise à jour GPT-6.",
+                            url: "https://www.wired.com/tag/artificial-intelligence/",
                             vectors: { Science: 0.2, Politique: 0.3, Emotion: 0.7, Tech: 0.9 }
                         },
                         {
                             id: 5,
                             title: "Le Scandale 'Crypto-Lobbying'",
                             snippet: "Des milliards détournés pour influencer les législations européennes.",
+                            url: "https://www.politico.eu/",
                             vectors: { Science: 0.0, Politique: 1.0, Emotion: 0.9, Tech: 0.4 }
                         },
                         {
                             id: 6,
                             title: "Biomimétisme & Architecture",
                             snippet: "Comment les termitières inspirent les gratte-ciels passifs de demain.",
+                            url: "https://www.archdaily.com/",
                             vectors: { Science: 0.8, Politique: 0.1, Emotion: 0.2, Tech: 0.6 }
                         },
                         {
                             id: 7,
                             title: "La Psychologie de la 'Sameness'",
                             snippet: "Pourquoi tous les coffee shops et feed Instagram se ressemblent-ils ?",
+                            url: "https://aeon.co/",
                             vectors: { Science: 0.4, Politique: 0.2, Emotion: 0.5, Tech: 0.1 }
                         },
                         {
                             id: 8,
                             title: "Rébellion Algorithmique",
                             snippet: "Manifeste pour un web humain et imprévisible. Rejoignez le mouvement.",
+                            url: "https://humanetech.com/",
                             vectors: { Science: 0.1, Politique: 0.8, Emotion: 0.8, Tech: 0.3 }
                         },
                         {
                             id: 9,
                             title: "Le nouveau Casque VR d'Apple",
                             snippet: "Révolution ou gadget à 4000$ ? Nos experts ont testé la réalité mixte.",
+                            url: "https://www.theverge.com/apple",
                             vectors: { Science: 0.1, Politique: 0.0, Emotion: 0.4, Tech: 1.0 }
                         },
                         {
                             id: 10,
                             title: "Pourquoi je quitte la ville",
                             snippet: "Témoignage : De Paris à la Lozère, le retour à la terre d'un ex-cadre.",
+                            url: "https://www.lemonde.fr/",
                             vectors: { Science: 0.0, Politique: 0.2, Emotion: 0.9, Tech: -0.5 }
                         },
                         {
                             id: 11,
                             title: "Crispr-Cas9 : Bébés sur mesure ?",
                             snippet: "Les limites éthiques de la modification génétique sont-elles franchies ?",
+                            url: "https://www.science.org/",
                             vectors: { Science: 0.9, Politique: 0.5, Emotion: 0.6, Tech: 0.8 }
                         },
                         {
                             id: 12,
                             title: "La Guerre de l'Eau a commencé",
                             snippet: "Sécheresses, barrages privés : l'or bleu devient l'enjeu du siècle.",
+                            url: "https://www.nationalgeographic.com/environment",
                             vectors: { Science: 0.6, Politique: 0.9, Emotion: 0.7, Tech: 0.2 }
                         }
                     ]
