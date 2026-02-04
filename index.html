@@ -251,6 +251,80 @@
         button.action-btn.secondary {
             background: transparent;
             border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            margin-top: 10px;
+        }
+
+        /* Cookie Drop Zone */
+        .drop-zone {
+            border: 2px dashed rgba(0, 242, 234, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent-color);
+            background: rgba(0, 242, 234, 0.05);
+            transform: scale(1.01);
+        }
+
+        .drop-spinner {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Card Actions */
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 10px;
+        }
+
+        .mini-btn {
+            flex: 1;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .mini-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mini-btn.boost:hover {
+            border-color: #00f2ea;
+            color: #00f2ea;
+        }
+
+        .mini-btn.ban:hover {
+            border-color: #ff0050;
+            color: #ff0050;
         }
 
         @media (max-width: 600px) {
@@ -290,6 +364,21 @@
                             l'IA devine.</li>
                     </ul>
                     <button class="action-btn" @click="showModal = false">J'ai compris</button>
+                </div>
+            </div>
+
+            <!-- Cookie Drop Zone -->
+            <div class="drop-zone" :class="{ 'drag-over': isDragging }" @dragover.prevent="isDragging = true"
+                @dragleave.prevent="isDragging = false" @drop.prevent="handleDrop">
+                <div v-if="analyzing">
+                    <div class="drop-spinner">⚙️</div>
+                    <div>Analyse psychographique en cours...</div>
+                </div>
+                <div v-else>
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🍪</div>
+                    <h3>Donnez vos Cookies à l'IA</h3>
+                    <p style="color: var(--text-secondary); margin:0;">Glissez un fichier <code>cookies.txt</code> (ou
+                        autre) pour calibrer votre profil instantanément.</p>
                 </div>
             </div>
 
@@ -339,6 +428,14 @@
                             {{ cat }}: {{ val }}
                         </span>
                     </div>
+                    <div class="card-actions">
+                        <button class="mini-btn boost" @click="adjustWeight(item, 0.1)">
+                            <span>🚀</span> Boost
+                        </button>
+                        <button class="mini-btn ban" @click="adjustWeight(item, -0.3)">
+                            <span>🚫</span> Ban
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -351,6 +448,8 @@
             data() {
                 return {
                     showModal: false,
+                    isDragging: false,
+                    analyzing: false,
                     lambda: 0.7,
                     badgeUnlocked: false,
                     discoveryTimer: null,
@@ -409,6 +508,30 @@
                             title: "Rébellion Algorithmique",
                             snippet: "Manifeste pour un web humain et imprévisible. Rejoignez le mouvement.",
                             vectors: { Science: 0.1, Politique: 0.8, Emotion: 0.8, Tech: 0.3 }
+                        },
+                        {
+                            id: 9,
+                            title: "Le nouveau Casque VR d'Apple",
+                            snippet: "Révolution ou gadget à 4000$ ? Nos experts ont testé la réalité mixte.",
+                            vectors: { Science: 0.1, Politique: 0.0, Emotion: 0.4, Tech: 1.0 }
+                        },
+                        {
+                            id: 10,
+                            title: "Pourquoi je quitte la ville",
+                            snippet: "Témoignage : De Paris à la Lozère, le retour à la terre d'un ex-cadre.",
+                            vectors: { Science: 0.0, Politique: 0.2, Emotion: 0.9, Tech: -0.5 }
+                        },
+                        {
+                            id: 11,
+                            title: "Crispr-Cas9 : Bébés sur mesure ?",
+                            snippet: "Les limites éthiques de la modification génétique sont-elles franchies ?",
+                            vectors: { Science: 0.9, Politique: 0.5, Emotion: 0.6, Tech: 0.8 }
+                        },
+                        {
+                            id: 12,
+                            title: "La Guerre de l'Eau a commencé",
+                            snippet: "Sécheresses, barrages privés : l'or bleu devient l'enjeu du siècle.",
+                            vectors: { Science: 0.6, Politique: 0.9, Emotion: 0.7, Tech: 0.2 }
                         }
                     ]
                 }
@@ -461,11 +584,45 @@
                         weights: this.categoryWeights
                     };
 
-                    // Simulate clipboard copy
                     navigator.clipboard.writeText(JSON.stringify(recipe, null, 2)).then(() => {
                         this.copied = true;
                         setTimeout(() => this.copied = false, 2000);
                     });
+                },
+                handleDrop(e) {
+                    this.isDragging = false;
+                    this.analyzing = true;
+
+                    // Simulate Analysis Delay
+                    setTimeout(() => {
+                        this.analyzing = false;
+                        // Randomize or set a "Tech Profile" for effect
+                        this.lambda = 1.0; // High relevance
+                        this.categoryWeights = {
+                            Science: 0.8,
+                            Politique: -0.5,
+                            Emotion: 0.0,
+                            Tech: 0.9
+                        };
+                        alert("Profil détecté : 'Techno-Optimiste'. Algorithme calibré.");
+                    }, 2000);
+                },
+                adjustWeight(item, delta) {
+                    // Find dominant category
+                    let maxCat = '';
+                    let maxVal = -Infinity;
+
+                    for (const [cat, val] of Object.entries(item.vectors)) {
+                        if (val > maxVal) {
+                            maxVal = val;
+                            maxCat = cat;
+                        }
+                    }
+
+                    if (maxCat && this.categoryWeights[maxCat] !== undefined) {
+                        const newVal = Math.min(1, Math.max(-1, this.categoryWeights[maxCat] + delta));
+                        this.categoryWeights[maxCat] = parseFloat(newVal.toFixed(1));
+                    }
                 }
             }
         }).mount('#app');
