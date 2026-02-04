@@ -1,0 +1,12 @@
+{
+  "name": "Le mode 'Zen' de Thomas",
+  "description": "Filtre 90% du bruit politique pour ne garder que des articles de fond sur la nature.",
+  "lambda": 0.8,
+  "weights": {
+    "Politics": -0.9,
+    "Nature": 0.8,
+    "Tech": 0.2,
+    "Emotional": -0.5
+  },
+  "version": "1.0"
+}

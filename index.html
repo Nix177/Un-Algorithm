@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Un-Algorithm : Le Curseur de Conscience</title>
+    <!-- Vue.js from CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a1a1a;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .control-group {
+            margin-bottom: 20px;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        input[type="range"] {
+            flex-grow: 1;
+            accent-color: #2c3e50;
+        }
+        .value-display {
+            min-width: 40px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .card {
+            border: 1px solid #e1e4e8;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .card h3 {
+            margin: 0;
+            font-size: 1.1em;
+        }
+        .score-badge {
+            background-color: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .tag {
+            font-size: 0.75em;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #f1f3f5;
+            color: #495057;
+        }
+        /* New aesthetic touches */
+        button.export-btn {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button.export-btn:hover {
+            background: #34495e;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>The Un-Algorithm</h1>
+            <p class="subtitle">Reprenez le contrôle de votre flux d'information</p>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label>Curseur de Découverte (λ - MMR)</label>
+                    <div class="slider-row">
+                        <span>Diversité</span>
+                        <input type="range" v-model.number="lambda" min="0" max="1" step="0.1">
+                        <span>Pertinence</span>
+                    </div>
+                </div>
+
+                <div class="control-group" v-for="(weight, category) in categoryWeights" :key="category">
+                    <label>Poids : {{ category }}</label>
+                    <div class="slider-row">
+                        <input type="range" v-model.number="categoryWeights[category]" min="-1" max="1" step="0.1">
+                        <span class="value-display">{{ weight }}</span>
+                    </div>
+                </div>
+
+                <button class="export-btn" @click="exportRecipe">Exporter ma Recette (JSON)</button>
+            </div>
+
+            <div class="feed">
+                <h2>Votre Flux Recommandé</h2>
+                <div v-for="item in reorderedFeed" :key="item.id" class="card">
+                    <div class="card-header">
+                        <h3>{{ item.title }}</h3>
+                        <span class="score-badge">Score: {{ item.score.toFixed(2) }}</span>
+                    </div>
+                    <p>{{ item.snippet }}</p>
+                    <div class="tags">
+                        <span class="tag" v-for="(val, cat) in item.vectors" :key="cat" v-show="val > 0">
+                            {{ cat }}: {{ val }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    lambda: 0.7,
+                    categoryWeights: {
+                        Science: 0.5,
+                        Politics: -0.3,
+                        Emotional: 0.2,
+                        Tech: 0.0
+                    },
+                    feedItems: [
+                        { 
+                            id: 1, 
+                            title: "Avancées majeures en Deep Learning", 
+                            snippet: "Une nouvelle architecture de transformeurs permet une efficacité X10...",
+                            vectors: { Science: 0.9, Politics: 0.1, Emotional: 0.1, Tech: 0.9 } 
+                        },
+                        { 
+                            id: 2, 
+                            title: "Débat présidentiel : Analyse", 
+                            snippet: "Les candidats s'affrontent sur la question économique...",
+                            vectors: { Science: 0.0, Politics: 0.9, Emotional: 0.8, Tech: 0.0 } 
+                        },
+                        { 
+                            id: 3, 
+                            title: "La beauté des fjords norvégiens", 
+                            snippet: "Un voyage photographique au cœur de la nature scandinave.",
+                            vectors: { Science: 0.3, Politics: 0.0, Emotional: 0.9, Tech: 0.1 } 
+                        },
+                        { 
+                            id: 4, 
+                            title: "Pourquoi le No-Code est le futur", 
+                            snippet: "Développer sans coder devient la norme pour les startups...",
+                            vectors: { Science: 0.2, Politics: 0.1, Emotional: 0.4, Tech: 0.8 } 
+                        },
+                        { 
+                            id: 5, 
+                            title: "Scandale à l'assemblée", 
+                            snippet: "Des révélations chocs secouent le monde politique...",
+                            vectors: { Science: 0.0, Politics: 1.0, Emotional: 0.9, Tech: 0.0 } 
+                        }
+                    ]
+                }
+            },
+            computed: {
+                reorderedFeed() {
+                    return this.feedItems.map(item => {
+                        let relevanceScore = 0;
+                        // Calculate Dot Product (Cosine Similarity proxy)
+                        for (const [cat, weight] of Object.entries(this.categoryWeights)) {
+                            relevanceScore += (item.vectors[cat] || 0) * weight;
+                        }
+                        
+                        // MMR Implementation (Simplified)
+                        // Score = λ * Relevance - (1-λ) * SimilarityToSelection (skipped for simple sorting demos)
+                        // Here we simulate "Discovery" vs "Relevance" by adding random noise when λ is low
+                        
+                        const noise = Math.random() * 2 - 1; // Random between -1 and 1
+                        const diversityScore = noise;
+
+                        // Final Score blending
+                        // When λ is 1, purely Relevance.
+                        // When λ is 0, purely Random/Diversity.
+                        const finalScore = (this.lambda * relevanceScore) + ((1 - this.lambda) * diversityScore);
+
+                        return { ...item, score: finalScore };
+                    }).sort((a, b) => b.score - a.score);
+                }
+            },
+            methods: {
+                exportRecipe() {
+                    const recipe = {
+                        name: "Custom User Recipe",
+                        lambda: this.lambda,
+                        weights: this.categoryWeights,
+                        timestamp: new Date().toISOString()
+                    };
+                    const blob = new Blob([JSON.stringify(recipe, null, 2)], {type: "application/json"});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = "my_un_algorithm_recipe.json";
+                    a.click();
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
