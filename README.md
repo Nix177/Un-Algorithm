@@ -25,8 +25,10 @@ Ce projet est une preuve de concept active.
 ### 🌐 Démo Live
 **[Voir la Démo (GitHub Pages)](https://[YOUR-USERNAME].github.io/un-algorithm/)**
 
-### Fonctionnalités V2
+### Fonctionnalités V2.1
 - **Interface Glassmorphism** : Design immersif et réactif.
+- **Cookie Drop** : Glissez vos "cookies" pour calibrer l'algorithme.
+- **Pilotage Fin** : Boostez ou Bannissez chaque contenu individuellement.
 - **Exploration Radicale** : Algorithme MMR simulé.
 - **Gamification** : Débloquez le badge "Explorateur" en sortant de votre zone de confort.
 - **Viralité** : Partagez vos recettes de curation.
