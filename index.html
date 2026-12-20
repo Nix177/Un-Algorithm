@@ -350,6 +350,10 @@
                 padding: 1.5rem;
             }
         }
+    .recipe-panel{margin:12px 0;font-size:1rem;min-width:0}
+        .recipe-panel summary{cursor:pointer;padding:.6rem 0}
+        .recipe-panel textarea{display:block;box-sizing:border-box;width:100%;margin:.7rem 0;resize:vertical;font:16px/1.4 monospace;background:#101728;color:#d2f8ff;border:1px solid #668799;border-radius:8px;padding:.6rem}
+        .recipe-panel button{min-height:44px}
     </style>
 <style>
 
@@ -418,9 +422,14 @@
                     <input type="range" :aria-label="category" v-model.number="categoryWeights[category]" min="-1" max="1" step="0.1">
                 </div>
 
-                <button class="action-btn" @click="exportRecipe">
-                    {{ copied ? 'Copié dans le presse-papier !' : 'Partager ma Recette' }}
-                </button>
+                <button class="action-btn" @click="exportRecipe">Copier la recette</button>
+                <details class="recipe-panel" ref="recipePanel">
+                    <summary>Reprendre ou modifier une recette</summary>
+                    <label for="recipe">Recette au format JSON</label>
+                    <textarea id="recipe" rows="6" v-model="recipeText" spellcheck="false"></textarea>
+                    <button class="action-btn" @click="applyRecipe">Appliquer au fil</button>
+                </details>
+                <p role="status" style="line-height:1.45">{{ recipeMessage }}</p>
             </div>
 
             <!-- Gamification Badge -->
@@ -477,7 +486,7 @@
                     lambda: 0.7,
                     badgeUnlocked: false,
                     discoveryTimer: null,
-                    copied: false,
+                    recipeText: '',recipeMessage: '',
                     categoryWeights: {
                         Science: 0.5,
                         Politique: -0.3,
@@ -618,17 +627,30 @@
                 }
             },
             methods: {
-                exportRecipe() {
-                    const recipe = {
-                        name: "My Un-Algorithm Recipe",
-                        lambda: this.lambda,
-                        weights: this.categoryWeights
-                    };
-
-                    navigator.clipboard.writeText(JSON.stringify(recipe, null, 2)).then(() => {
-                        this.copied = true;
-                        setTimeout(() => this.copied = false, 2000);
-                    });
+                async exportRecipe() {
+                    const json=JSON.stringify({name:"My Un-Algorithm Recipe",lambda:this.lambda,weights:this.categoryWeights},null,2);
+                    this.recipeText=json;
+                    try{
+                        await navigator.clipboard.writeText(json);
+                        this.recipeMessage="Recette copiée. Tu peux la coller dans un autre navigateur.";
+                    }catch{
+                        this.$refs.recipePanel.open=true;
+                        this.recipeMessage="Sélectionne le texte ci-dessus pour le copier.";
+                        this.$nextTick(()=>document.getElementById('recipe').select());
+                    }
+                },
+                applyRecipe(){
+                    try{
+                        const data=JSON.parse(this.recipeText);
+                        const valid=(n,min)=>Number.isFinite(n)&&n>=min&&n<=1&&Math.abs(Math.round(n*10)-n*10)<1e-7;
+                        const keys=Object.keys(this.categoryWeights);
+                        if(!valid(data.lambda,0)||!data.weights||Object.keys(data.weights).length!==keys.length||keys.some(k=>!valid(data.weights[k],-1)))throw Error();
+                        this.categoryWeights=Object.fromEntries(keys.map(k=>[k,data.weights[k]]));
+                        this.lambda=data.lambda;
+                        this.recipeMessage="Recette appliquée. Le classement a été recalculé.";
+                    }catch{
+                        this.recipeMessage="Recette invalide. Garde les quatre thèmes et les valeurs des curseurs par pas de 0,1. Le classement est inchangé.";
+                    }
                 },
                 preset(tech) {
                     this.lambda = tech ? 1 : 0.7;
