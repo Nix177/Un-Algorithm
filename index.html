@@ -351,6 +351,19 @@
             }
         }
     </style>
+<style>
+
+@media(max-width:620px){
+ .container{padding:14px;box-sizing:border-box}
+ .glass-panel,.drop-zone,.card{padding:16px}
+ .modal{max-height:85dvh;overflow:auto}
+ .action-btn,.card button{min-height:44px;white-space:normal}
+ .card-header,.control-header{flex-wrap:wrap}
+ input[type=range]{margin-block:18px;touch-action:pan-y}
+ .card-link{min-width:0;overflow-wrap:anywhere}
+}
+
+</style>
 </head>
 
 <body>
@@ -377,20 +390,12 @@
                 </div>
             </div>
 
-            <!-- Cookie Drop Zone -->
-            <div class="drop-zone" :class="{ 'drag-over': isDragging }" @dragover.prevent="isDragging = true"
-                @dragleave.prevent="isDragging = false" @drop.prevent="handleDrop">
-                <div v-if="analyzing">
-                    <div class="drop-spinner">⚙️</div>
-                    <div>Analyse psychographique en cours...</div>
-                </div>
-                <div v-else>
-                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🍪</div>
-                    <h3>Donnez vos Cookies à l'IA</h3>
-                    <p style="color: var(--text-secondary); margin:0;">Glissez un fichier <code>cookies.txt</code> (ou
-                        autre) pour calibrer votre profil instantanément.</p>
-                </div>
-            </div>
+            <section class="drop-zone" aria-label="Profils de démonstration">
+                <h3>Essayer un profil</h3>
+                <p>Comparez le classement des mêmes articles avec deux réglages. Aucun fichier requis.</p>
+                <button class="action-btn" @click="preset(true)">Tech et sciences</button>
+                <button class="action-btn" @click="preset(false)">Réglages initiaux</button>
+            </section>
 
             <div class="glass-panel">
                 <div class="control-group">
@@ -398,7 +403,7 @@
                         <span>Mode de Navigation (λ)</span>
                         <span :style="{ color: lambda < 0.3 ? '#00f2ea' : 'inherit' }">{{ modeLabel }}</span>
                     </div>
-                    <input type="range" v-model.number="lambda" min="0" max="1" step="0.1">
+                    <input type="range" aria-label="Pertinence" v-model.number="lambda" min="0" max="1" step="0.1">
                     <div class="slider-labels">
                         <span>Exploration Pure (0.0)</span>
                         <span>Zone de Confort (1.0)</span>
@@ -410,7 +415,7 @@
                         <span>{{ category }}</span>
                         <span>{{ weight > 0 ? '+' : ''}}{{ weight }}</span>
                     </div>
-                    <input type="range" v-model.number="categoryWeights[category]" min="-1" max="1" step="0.1">
+                    <input type="range" :aria-label="category" v-model.number="categoryWeights[category]" min="-1" max="1" step="0.1">
                 </div>
 
                 <button class="action-btn" @click="exportRecipe">
@@ -426,12 +431,13 @@
             </div>
 
             <div class="feed">
-                <div v-for="item in reorderedFeed" :key="item.id" class="card">
+                <p style="line-height:1.55;margin:0 0 1rem;color:inherit">Articles fictifs · Sélectionnez « Pourquoi ce rang ? » pour voir comment vos préférences et la diversité influencent le fil. Les liens mènent à des sites thématiques.</p>
+                <div v-for="(item, rank) in reorderedFeed" :key="item.id" class="card">
                     <div class="card-header">
                         <a :href="item.url" target="_blank" class="card-link">
                             <h3>{{ item.title }}</h3>
                         </a>
-                        <span class="score">{{ item.score.toFixed(2) }}</span>
+                        <span class="score">N° {{rank+1}}</span>
                     </div>
                     <div class="snippet">{{ item.snippet }}</div>
                     <div class="tags">
@@ -440,12 +446,18 @@
                             {{ cat }}: {{ val }}
                         </span>
                     </div>
+                    <details style="margin:14px 0;line-height:1.6">
+                        <summary style="cursor:pointer;min-height:44px">Pourquoi ce rang ?</summary>
+                        <div>Affinité avec vos réglages · {{ Math.round(item.relevance*100) }} %</div>
+                        <div>{{ rank ? "Différence avec les articles précédents" : "Premier article, sans comparaison" }} · {{ Math.round(item.diversity*100) }} %</div>
+                        <small>Score {{item.score.toFixed(2)}} = {{Math.round(lambda*100)}} % d’affinité + {{Math.round((1-lambda)*100)}} % de diversité. Chaque rang est calculé à son tour.</small>
+                    </details>
                     <div class="card-actions">
                         <button class="mini-btn boost" @click="adjustWeight(item, 0.1)">
-                            <span>🚀</span> Boost
+                            <span>+</span> Plus de ce thème
                         </button>
                         <button class="mini-btn ban" @click="adjustWeight(item, -0.3)">
-                            <span>🚫</span> Ban
+                            <span>−</span> Moins de ce thème
                         </button>
                     </div>
                 </div>
@@ -567,20 +579,25 @@
                     return "Bulle de Filtre (Standard)";
                 },
                 reorderedFeed() {
-                    return this.feedItems.map(item => {
-                        let relevanceScore = 0;
-                        for (const [cat, weight] of Object.entries(this.categoryWeights)) {
-                            relevanceScore += (item.vectors[cat] || 0) * weight;
+                    const cats = Object.keys(this.categoryWeights);
+                    const mass = cats.reduce((sum,c) => sum + Math.abs(this.categoryWeights[c]),0);
+                    const pending = this.feedItems.map(item => {
+                        const dot = cats.reduce((sum,c) => sum + (item.vectors[c] || 0)*this.categoryWeights[c],0);
+                        return {...item,relevance:mass ? (1+dot/mass)/2 : 0.5};
+                    });
+                    const ranked = [];
+                    // Rank by affinity, then penalize similarity to any earlier article.
+                    while(pending.length){
+                        for(const item of pending){
+                            item.diversity = ranked.length ? Math.min(...ranked.map(prev =>
+                                Math.min(1,Math.sqrt(cats.reduce((sum,c) => sum + ((prev.vectors[c]||0)-(item.vectors[c]||0))**2,0)/cats.length))
+                            )) : 1;
+                            item.score=this.lambda*item.relevance+(1-this.lambda)*item.diversity;
                         }
-
-                        // Simulation MMR
-                        // Low lambda = More randomization (Discovery)
-                        const noise = (Math.random() * 2 - 1) * 2; // Stronger noise
-                        const diversityScore = noise;
-
-                        const finalScore = (this.lambda * relevanceScore) + ((1 - this.lambda) * diversityScore);
-                        return { ...item, score: finalScore };
-                    }).sort((a, b) => b.score - a.score);
+                        pending.sort((a,b)=>b.score-a.score || b.relevance-a.relevance || a.id-b.id);
+                        ranked.push(pending.shift());
+                    }
+                    return ranked;
                 }
             },
             watch: {
@@ -613,23 +630,11 @@
                         setTimeout(() => this.copied = false, 2000);
                     });
                 },
-                handleDrop(e) {
-                    this.isDragging = false;
-                    this.analyzing = true;
-
-                    // Simulate Analysis Delay
-                    setTimeout(() => {
-                        this.analyzing = false;
-                        // Randomize or set a "Tech Profile" for effect
-                        this.lambda = 1.0; // High relevance
-                        this.categoryWeights = {
-                            Science: 0.8,
-                            Politique: -0.5,
-                            Emotion: 0.0,
-                            Tech: 0.9
-                        };
-                        alert("Profil détecté : 'Techno-Optimiste'. Algorithme calibré.");
-                    }, 2000);
+                preset(tech) {
+                    this.lambda = tech ? 1 : 0.7;
+                    this.categoryWeights = tech
+                      ? {Science:0.8,Politique:-0.5,Emotion:0,Tech:0.9}
+                      : {Science:0.5,Politique:-0.3,Emotion:0.2,Tech:0};
                 },
                 adjustWeight(item, delta) {
                     // Find dominant category
